@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Live Crypto Price Tracker</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+body{
+    background: linear-gradient(120deg,#0f2027,#203a43,#2c5364);
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    color:white;
+}
+
+.container{
+    width:900px;
+    background:#111;
+    padding:30px;
+    border-radius:15px;
+    box-shadow:0 0 25px rgba(0,0,0,0.5);
+}
+
+h1{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th,td{
+    padding:15px;
+    text-align:center;
+}
+
+th{
+    background:#222;
+}
+
+tr{
+    border-bottom:1px solid #333;
+}
+
+.price{
+    font-weight:bold;
+}
+
+.green{ color:#00ff9c; }
+.red{ color:#ff4d4d; }
+
+.updated{
+    text-align:center;
+    margin-top:15px;
+    font-size:14px;
+    opacity:0.7;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>🚀 Live Crypto Prices</h1>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Coin</th>
+                <th>Price (USD)</th>
+                <th>24h Change</th>
+            </tr>
+        </thead>
+        <tbody id="cryptoTable"></tbody>
+    </table>
+
+    <div class="updated" id="updatedTime">Updating...</div>
+</div>
+
+<script>
+const coins = "bitcoin,ethereum,solana,cardano,dogecoin";
+
+async function fetchPrices(){
+    try{
+        const res = await fetch(
+        `https://api.coingecko.com/api/v3/simple/price?ids=${coins}&vs_currencies=usd&include_24hr_change=true`
+        );
+
+        const data = await res.json();
+
+        const table = document.getElementById("cryptoTable");
+        table.innerHTML = "";
+
+        for (let coin in data){
+            let price = data[coin].usd.toFixed(2);
+            let change = data[coin].usd_24h_change.toFixed(2);
+
+            let row = `
+            <tr>
+                <td>${coin.toUpperCase()}</td>
+                <td class="price">$${price}</td>
+                <td class="${change >= 0 ? 'green' : 'red'}">
+                    ${change}%
+                </td>
+            </tr>`;
+            table.innerHTML += row;
+        }
+
+        document.getElementById("updatedTime").innerText =
+            "Last updated: " + new Date().toLocaleTimeString();
+
+    }catch(err){
+        console.log("Error fetching prices", err);
+    }
+}
+
+// First load
+fetchPrices();
+
+// Poll every 10 seconds (Real-time effect)
+setInterval(fetchPrices, 10000);
+</script>
+
+</body>
+</html>
